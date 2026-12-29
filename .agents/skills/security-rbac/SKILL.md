@@ -139,33 +139,29 @@ public class YourEntityController {
 }
 ```
 
-## Step 3: JWT Configuration
+## Step 3: Shared Security Base Classes (`:coreserviceapp`, Open-Closed Principle)
 
-The system automatically maps JWT claims to Spring Security authorities. This is configured in `SecurityConfig`:
+Reusable JWT/OIDC/RBAC infrastructure lives in `commercecommons` (`io.commercestacksolutions.coreserviceapp.config.security`):
 
-**Key components:**
-- `JwtClaimsExtractor` - Extracts roles and organization from JWT
-- `JwtAuthenticationConverter` - Converts claims to `GrantedAuthority` objects
-- Role extraction order:
-  1. Client-specific roles: `resource_access.<clientId>.roles`
-  2. Realm roles: `realm_access.roles` (fallback)
+- **`CoreOidcProperties`** – Subclass with `@Component` and `@ConfigurationProperties(prefix = "<app>.oidc")` to bind app-specific OIDC settings (`clientId`, claim paths, `organizationPathPrefix`).
+- **`AbstractApiContextResolver`** – Subclass and override `getAdminPermissionPrefix()` (and optionally `getPublicPermissionPrefix()`, `resolvePrefixFromRequest(...)`, or `resolvePrefixFromAuthentication(...)`).
+- **`AbstractSecurityConfig`** – Subclass with `@Configuration`, `@EnableWebSecurity`, `@EnableMethodSecurity(prePostEnabled = true)`, expose `@Bean SecurityFilterChain` delegating to `buildSecurityFilterChain(http)`, and override `getAllowedOrigins()` plus `configureCustomAuthorizeHttpRequests(...)` for app-specific public/actuator routes.
+- **`BaseJwtClaimsExtractor`**, **`BaseAuthorizationContext`**, and **`BasePermissionSecurityService`** (bean name `"permissionSecurityService"`) – Auto-configured via `CoreSecurityAutoConfiguration` (`@ConditionalOnMissingBean`). Subclass only when extending behavior (for example, overriding `BaseAuthorizationContext.getAnonymousUserRoleName()` in services that expose an anonymous public API).
 
-**No additional code needed** - this is already configured in the system.
+Role extraction order:
+1. Client-specific roles: `resource_access.<clientId>.roles` (configurable via `resourceAccessRolesPath`)
+2. Realm roles: `realm_access.roles` (fallback, configurable via `realmRolesPath`)
 
 ## Step 4: Organization Context Extraction
 
-For organization-scoped access (Public API), the system extracts organization from `groups` claim:
+For organization-scoped access (Public API), `BaseJwtClaimsExtractor` extracts the effective organization from the configured `groups` claim:
 
 **Logic:**
-- Looks for groups starting with `/organizations/`
+- Looks for groups starting with `organizationPathPrefix` (default `/organizations/`)
 - Finds the "deepest" path (most `/` characters)
-- Returns the last segment as organization ID
+- Returns the path relative to the prefix (e.g., `/organizations/ORG-CITY-COUNCIL/ORG-CITY-HEALTH` → `ORG-CITY-COUNCIL/ORG-CITY-HEALTH`)
 
-**Example:**
-- User in: `/organizations/ORG-CITY-COUNCIL/ORG-CITY-HEALTH`
-- Extracted organization: `ORG-CITY-COUNCIL/ORG-CITY-HEALTH`
-
-This is handled automatically by `JwtClaimsExtractor` - no additional code needed.
+This is handled automatically by `BaseJwtClaimsExtractor` — override `extractGroups(Jwt)` or `extractEffectiveOrganizationPath(Jwt)` in a subclass only if custom IDP logic is needed.
 
 # Frontend Implementation
 
