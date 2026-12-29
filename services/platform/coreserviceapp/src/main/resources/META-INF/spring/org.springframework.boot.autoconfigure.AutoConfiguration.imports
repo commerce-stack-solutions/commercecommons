@@ -1,1 +1,2 @@
 io.commercestacksolutions.coreserviceapp.config.CoreServiceAppAutoConfiguration
+io.commercestacksolutions.coreserviceapp.config.security.CoreSecurityAutoConfiguration
