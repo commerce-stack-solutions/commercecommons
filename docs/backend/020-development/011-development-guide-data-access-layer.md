@@ -353,3 +353,35 @@ private PriceType priceType;
 ```
 
 For a detailed implementation guide, see the [Dynamic Enums Guide](015-dynamic-enums-guide.md).
+
+## Database Migrations (Flyway), Hibernate `ddl-auto` & Rollback Strategy
+
+Full architectural rationale: [ADR-004: Database Migrations, Hibernate `ddl-auto` Strategy, and Rollback Capability](../010-architecture/024-adr004-database-migrations-and-ddl-strategy.md).
+
+### Ownership Rules
+
+- **Flyway migration files belong 100 % to each service application** (`services/applications/<service>/src/main/resources/db/migration/` and `db/rollback/`).
+- **Never** place Flyway migrations inside shared platform modules (`commercecommons/services/platform/`).
+- Each service application maintains the DDL for both its own entities and all referenced platform entities (`coreserviceapp`, `corebusinessentities`) plus any app-specific CDF extensions.
+
+### Profile Matrix
+
+| Profile / Runtime | `spring.flyway.enabled` | `spring.jpa.hibernate.ddl-auto` | Usage |
+|---|---|---|---|
+| **Default / Production / Helm** | `false` (env-var overridable) | **`none`** (env-var overridable) | Migrations run externally via a dedicated Flyway init container / Helm pre-upgrade hook. `none` guarantees Kubernetes rolling-update and rollback compatibility between versions `N-1` and `N`. |
+| **Docker Compose (Demo)** | `false` | `update` (via env var) | Quick local demo setup without a separate migration container. |
+| **`dev` Profile** | `false` | `update` | Fast H2 in-memory startup for local development. |
+| **`test` Profile** | **`true`** | **`validate`** | Automated verification in CI that Flyway migrations apply cleanly and match all JPA entities. |
+
+### SemVer Naming & Pre-`1.0.0` Consolidation
+
+- Use SemVer dot notation: `V<major>.<minor>.<patch>__<description>.sql` (e.g., `V1.0.0__initial_schema.sql`, `V1.1.0__add_column.sql`).
+- While an application is unreleased (pre-`1.0.0`), collect all schema changes into `V1.0.0__initial_schema.sql` (no rollback script needed for the `1.0.0` baseline).
+- Once `1.0.0` is released, **never modify** an already-released `V*` migration file.
+
+### Rollback Rules (Post-`1.0.0`)
+
+1. **Expand / Contract:** Every migration for release `N` must remain backward-compatible with release `N-1` (additive columns nullable or with defaults, additive tables/indexes). Defer destructive cleanup (drops, renames, tightening constraints) to release `N+1`.
+2. **Rollback SQL:** Every post-`1.0.0` migration `db/migration/V<semver>__<desc>.sql` must include a matching rollback script at `db/rollback/V<semver>__<desc>.rollback.sql`.
+3. **Automated CI Verification:** The application's `FlywayMigrationAndRollbackTest` verifies `Up → Down → Up` for every migration with version `> 1.0.0`.
+

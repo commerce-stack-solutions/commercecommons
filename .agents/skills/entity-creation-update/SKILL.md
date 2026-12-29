@@ -32,9 +32,16 @@ See [Development Guide](../../../docs/backend/020-development/010-development-gu
 - Start with the data model (entity) setup / data model changes by editing or creating a CDF JSON file in the appropriate module's `src/main/resources/cdf` directory.
   - Make sure the CDF definition implements `AuditableEntity` and fields `OffsetDateTime createdAt`, `OffsetDateTime lastModifiedAt` exist.
 - If required introduce repository / update repository methods / query.
-- If you introduce or extend entities with enum also introduce a (NEW ENTITY)TypeEnumConstraint based on `io.commercestacksolutions.commons.dataaccess.dbupdate.AbstractEnumConstraintUpdater`.
+- **Database Migrations (Flyway) — Mandatory Rules ([ADR-004](../../../docs/backend/010-architecture/024-adr004-database-migrations-and-ddl-strategy.md)):**
+  - Flyway migrations belong **100 % to each service application** (`services/applications/<service>/src/main/resources/db/migration/` & `db/rollback/`). **Never** add Flyway SQL files to `commercecommons/services/platform/`.
+  - If you add or modify an entity (platform or app-specific), update the consuming service application's Flyway migration:
+    - **Pre-`1.0.0` (unreleased apps):** Consolidate all schema changes into `V1.0.0__initial_schema.sql` (SemVer dot notation; no rollback script needed yet).
+    - **Post-`1.0.0`:** Add a new SemVer migration (`V<major>.<minor>.<patch>__<desc>.sql`) that is **backward-compatible with version `N-1`** (Expand/Contract pattern for Kubernetes rolling updates & instant rollbacks) AND add a matching rollback script at `db/rollback/V<major>.<minor>.<patch>__<desc>.rollback.sql` verified by `FlywayMigrationAndRollbackTest` (`Up → Down → Up`). Never modify already-released `V*` migrations.
+  - **Hibernate `ddl-auto`:** Keep `ddl-auto: none` and `spring.flyway.enabled: false` in production/default configs (external Flyway init container in Kubernetes). Use `ddl-auto: update` only in `dev` (H2, `flyway.enabled: false`) or demo Compose, and `flyway.enabled: true` + `ddl-auto: validate` in the `test` profile so CI catches any entity↔SQL mismatch immediately.
+- If you introduce or extend entities with enum also introduce a (NEW ENTITY)TypeEnumConstraint based on `io.commercestacksolutions.commons.dataaccess.dbupdate.AbstractEnumConstraintUpdater` when applicable.
 
 ## Relevant Resources during this phase
+- see [024-adr004-database-migrations-and-ddl-strategy.md](../../../docs/backend/010-architecture/024-adr004-database-migrations-and-ddl-strategy.md)
 - see [011-development-guide-data-access-layer.md](../../../docs/backend/020-development/011-development-guide-data-access-layer.md)
 - see [016-cdf-code-generation-guide.md](../../../docs/backend/020-development/016-cdf-code-generation-guide.md)
 
