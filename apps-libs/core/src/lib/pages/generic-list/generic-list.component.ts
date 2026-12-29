@@ -11,6 +11,7 @@ import { MessageTranslationService } from '../../service/message-translation.ser
 import { Message } from '../../model/message.model';
 import { MetaInfo, FieldMetadata } from '../../model/meta-info.model';
 import { CORE_APP_CONFIG } from '../../config/core-app-config';
+import { RegistryService } from '../../service/registry.service';
 
 @Component({
   selector: 'app-generic-list',
@@ -28,6 +29,7 @@ export class GenericListComponent implements OnInit {
   private transloco = inject(TranslocoService);
   protected permissionService = inject(PermissionService);
   private messageTranslationService = inject(MessageTranslationService);
+  private registryService = inject(RegistryService);
   private cdr = inject(ChangeDetectorRef);
 
   lang = computed(() => this.sessionService.language());
@@ -35,27 +37,7 @@ export class GenericListComponent implements OnInit {
   entityType = signal<string>('');
 
   getPermissionEntityType(plural: string): string {
-    const metaEntity = this.meta()?.entityType;
-    if (metaEntity) {
-      return metaEntity;
-    }
-    const lower = plural.toLowerCase();
-    if (lower === 'currencies') return 'Currency';
-    if (lower === 'channels') return 'Channel';
-    if (lower === 'pricerows') return 'PriceRow';
-    if (lower === 'groups') return 'Group';
-    if (lower === 'units') return 'Unit';
-    if (lower === 'taxclasses') return 'TaxClass';
-    if (lower === 'languages') return 'Language';
-    if (lower === 'countries') return 'Country';
-    if (lower === 'organizations') return 'Organization';
-    if (lower === 'app-roles') return 'AppRole';
-    if (lower === 'app-permissions') return 'AppPermission';
-    if (lower.endsWith('s')) {
-      const singular = plural.slice(0, -1);
-      return singular.charAt(0).toUpperCase() + singular.slice(1);
-    }
-    return plural.charAt(0).toUpperCase() + plural.slice(1);
+    return this.registryService.resolvePermissionEntityType(plural, this.meta());
   }
 
   hasWritePermission(): boolean {

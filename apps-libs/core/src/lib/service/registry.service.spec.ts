@@ -5,7 +5,7 @@ class TestListComponent {}
 const DEFAULT_MENU_CONFIGURATION = {
   entities: [
     { type: 'Channel', routePrefix: 'channels', menuSection: 'Commerce Management', icon: 'bi bi-broadcast' },
-    { type: 'PriceRow', routePrefix: 'pricerows', menuSection: 'Commerce Management', icon: 'bi bi-card-list' },
+    { type: 'SampleItem', routePrefix: 'sampleitems', menuSection: 'Commerce Management', icon: 'bi bi-card-list' },
     { type: 'TaxClass', routePrefix: 'taxclasses', menuSection: 'Commerce Management', icon: 'bi bi-percent' },
     { type: 'Organization', routePrefix: 'organizations', menuSection: 'Organizations & Groups', icon: 'bi bi-building' },
     { type: 'Group', routePrefix: 'groups', menuSection: 'Organizations & Groups', icon: 'bi bi-diagram-3' },
@@ -23,7 +23,7 @@ const DEFAULT_MENU_CONFIGURATION = {
       section: 'System & Access Management',
       label: 'Service Initialization',
       icon: 'bi bi-gear',
-      permission: 'priceprovider.admin:ServiceInitialization:write',
+      permission: 'app.admin:ServiceInitialization:write',
       permissionMode: 'permission' as const
     }
   ]
@@ -65,5 +65,13 @@ describe('RegistryService', () => {
 
     expect(customSection?.items.map(item => item.path)).toContain('generic/custom-types');
     expect(service.getCustomView('customtype')?.list).toBe(TestListComponent);
+  });
+
+  it('resolves permission entity type from meta, registered prefix, platform fallback, or generic singularization', () => {
+    expect(service.resolvePermissionEntityType('anything', { entityType: 'MetaOverride' })).toBe('MetaOverride');
+    expect(service.resolvePermissionEntityType('sampleitems')).toBe('SampleItem');
+    expect(service.resolvePermissionEntityType('currencies')).toBe('Currency');
+    expect(service.resolvePermissionEntityType('app-roles')).toBe('AppRole');
+    expect(service.resolvePermissionEntityType('widgets')).toBe('Widget');
   });
 });

@@ -2,8 +2,11 @@
  * Public API Surface of core
  */
 
-// App configuration (brand, permission prefix, apiBaseUrl, OIDC)
+// App configuration (brand, permission prefix, apiBaseUrl, OIDC) & bootstrap providers
 export * from './lib/config/core-app-config';
+export * from './lib/config/core-app-initializers';
+export * from './lib/interceptors/core-auth.interceptor';
+export * from './lib/i18n/core-transloco';
 
 // Components
 export * from './lib/components/info-section/info-section.component';
@@ -41,6 +44,7 @@ export * from './lib/service/auth.service';
 export * from './lib/service/datetime.service';
 export * from './lib/service/label.service';
 export * from './lib/service/menu-registry';
+export * from './lib/service/menu-registry.loader';
 export * from './lib/service/permission.service';
 export * from './lib/service/modal.service';
 export * from './lib/service/message-translation.service';

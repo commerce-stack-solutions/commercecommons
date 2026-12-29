@@ -1,18 +1,14 @@
 import { InjectionToken, Provider } from '@angular/core';
 
 /**
- * App-specific configuration of the shared core/corebusiness libraries
- * (Job #11, Samuel's interview decision: make the core library
- * app-agnostic). Every consuming app supplies its own values via
- * {@link provideCoreAppConfig} in its app.config - brand, permission
- * prefix, API base URL and OIDC client are no longer hard-coded in the
- * library. The defaults below keep the historical pricemanager values,
- * so an app that provides nothing behaves exactly as before.
+ * App-specific configuration of the shared core/corebusiness libraries.
+ * Every consuming app supplies its own values via {@link provideCoreAppConfig}
+ * in its app.config (brand, permission prefix, API base URL and OIDC client).
  */
 export interface CoreOidcConfig {
-  /** Keycloak issuer URI, e.g. http://localhost:8081/realms/priceprovider */
+  /** Keycloak / OIDC issuer URI, e.g. http://localhost:8081/realms/my-realm */
   issuerUri: string;
-  /** OIDC client id of this app (own client in the shared realm). */
+  /** OIDC client id of this app. */
   clientId: string;
   scope: string;
   requireHttps: boolean;
@@ -42,15 +38,14 @@ export interface CoreAppConfig {
 }
 
 export const DEFAULT_CORE_APP_CONFIG: CoreAppConfig = {
-  brand: 'price|manager',
-  permissionPrefix: 'priceprovider.admin',
-  apiBaseUrl: 'http://localhost:8080/',
+  brand: 'Commerce Stack',
+  permissionPrefix: 'app.admin',
+  apiBaseUrl: '/',
   oidc: {
-    issuerUri: 'http://localhost:8081/realms/priceprovider',
-    clientId: 'priceprovider-app',
+    issuerUri: '',
+    clientId: '',
     scope: 'openid profile email',
     requireHttps: false,
-    altClientId: 'priceproviderservice',
   },
 };
 

@@ -14,8 +14,13 @@ describe('provideCoreAppConfig', () => {
     return provider.useValue;
   }
 
-  it('keeps the pricemanager defaults when nothing is overridden', () => {
-    expect(providedValue({})).toEqual(DEFAULT_CORE_APP_CONFIG);
+  it('uses neutral app-agnostic defaults when nothing is overridden', () => {
+    const config = providedValue({});
+    expect(config).toEqual(DEFAULT_CORE_APP_CONFIG);
+    expect(config.brand).toBe('Commerce Stack');
+    expect(config.permissionPrefix).toBe('app.admin');
+    expect(config.apiBaseUrl).toBe('/');
+    expect(config.oidc.clientId).toBe('');
   });
 
   it('applies an app brand, permission prefix and own OIDC client', () => {
@@ -23,14 +28,16 @@ describe('provideCoreAppConfig', () => {
       brand: 'Product | Manager',
       permissionPrefix: 'productdataprovider.admin',
       apiBaseUrl: '/',
-      oidc: { clientId: 'productdatamanager-app' },
+      oidc: {
+        issuerUri: 'http://localhost:8081/realms/demo',
+        clientId: 'productdatamanager-app',
+      },
     });
     expect(config.brand).toBe('Product | Manager');
     expect(config.permissionPrefix).toBe('productdataprovider.admin');
     expect(config.apiBaseUrl).toBe('/');
     expect(config.oidc.clientId).toBe('productdatamanager-app');
-    // Shared realm and remaining OIDC fields stay at the defaults.
-    expect(config.oidc.issuerUri).toBe(DEFAULT_CORE_APP_CONFIG.oidc.issuerUri);
+    expect(config.oidc.issuerUri).toBe('http://localhost:8081/realms/demo');
     expect(config.oidc.scope).toBe(DEFAULT_CORE_APP_CONFIG.oidc.scope);
   });
 

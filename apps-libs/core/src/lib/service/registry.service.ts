@@ -136,6 +136,50 @@ export class RegistryService {
     return this.routePrefixToType.get(prefix.toLowerCase());
   }
 
+  /**
+   * Resolves a plural route segment (e.g. `'channels'`, `'pricerows'`, `'products'`)
+   * to the singular permission entity type (e.g. `'Channel'`, `'PriceRow'`, `'Product'`).
+   *
+   * Resolution order:
+   * 1. Backend `$meta.entityType` if present
+   * 2. Registered routePrefix -> type mapping in {@link RegistryService}
+   * 3. Standard platform entity fallbacks
+   * 4. Generic singularization (strip trailing 's' and capitalize)
+   */
+  resolvePermissionEntityType(
+    plural: string,
+    meta?: { entityType?: string } | null,
+  ): string {
+    if (meta?.entityType) {
+      return meta.entityType;
+    }
+    const registered = this.getEntityTypeFromPrefix(plural);
+    if (registered) {
+      return registered;
+    }
+    const lower = plural.toLowerCase();
+    const platformFallbacks: Record<string, string> = {
+      currencies: 'Currency',
+      channels: 'Channel',
+      groups: 'Group',
+      units: 'Unit',
+      taxclasses: 'TaxClass',
+      languages: 'Language',
+      countries: 'Country',
+      organizations: 'Organization',
+      'app-roles': 'AppRole',
+      'app-permissions': 'AppPermission',
+    };
+    if (platformFallbacks[lower]) {
+      return platformFallbacks[lower];
+    }
+    if (lower.endsWith('s')) {
+      const singular = plural.slice(0, -1);
+      return singular.charAt(0).toUpperCase() + singular.slice(1);
+    }
+    return plural.charAt(0).toUpperCase() + plural.slice(1);
+  }
+
   registerMenuItem(item: SidebarMenuItem) {
     this.customMenuItems.set(item.key.toLowerCase(), item);
   }
