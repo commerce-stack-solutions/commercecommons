@@ -3,13 +3,17 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideCoreAppConfig } from '../config/core-app-config';
 import { AuthService } from '../service/auth.service';
-import { coreAuthInterceptor } from './core-auth.interceptor';
+import { coreAuthInterceptor, createCoreAuthInterceptor } from './core-auth.interceptor';
 
 describe('coreAuthInterceptor', () => {
-  function setup(apiBaseUrl: string, token: string | null) {
+  function setup(
+    apiBaseUrl: string,
+    token: string | null,
+    interceptor = coreAuthInterceptor,
+  ) {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(withInterceptors([coreAuthInterceptor])),
+        provideHttpClient(withInterceptors([interceptor])),
         provideHttpClientTesting(),
         provideCoreAppConfig({ apiBaseUrl }),
         { provide: AuthService, useValue: { getAccessToken: () => token } },
@@ -49,6 +53,37 @@ describe('coreAuthInterceptor', () => {
     const extReq = httpMock.expectOne('https://third-party.example.com/data');
     expect(extReq.request.headers.has('Authorization')).toBe(false);
     extReq.flush({});
+
+    httpMock.verify();
+  });
+
+  it('supports custom urlPrefix via createCoreAuthInterceptor', () => {
+    const customInterceptor = createCoreAuthInterceptor({ urlPrefix: '/partner/api/' });
+    const { http, httpMock } = setup('/', 'partner-token', customInterceptor);
+
+    http.get('/partner/api/items').subscribe();
+    const partnerReq = httpMock.expectOne('/partner/api/items');
+    expect(partnerReq.request.headers.get('Authorization')).toBe('Bearer partner-token');
+    partnerReq.flush({});
+
+    http.get('/admin/api/items').subscribe();
+    const adminReq = httpMock.expectOne('/admin/api/items');
+    expect(adminReq.request.headers.has('Authorization')).toBe(false);
+    adminReq.flush({});
+
+    httpMock.verify();
+  });
+
+  it('supports custom urlMatcher predicate and skips header when unauthenticated', () => {
+    const customInterceptor = createCoreAuthInterceptor({
+      urlMatcher: (url) => url.endsWith('/secure'),
+    });
+    const { http, httpMock } = setup('/', null, customInterceptor);
+
+    http.get('/custom/secure').subscribe();
+    const req = httpMock.expectOne('/custom/secure');
+    expect(req.request.headers.has('Authorization')).toBe(false);
+    req.flush({});
 
     httpMock.verify();
   });

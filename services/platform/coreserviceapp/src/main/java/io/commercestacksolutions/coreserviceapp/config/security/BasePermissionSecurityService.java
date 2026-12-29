@@ -79,6 +79,19 @@ public class BasePermissionSecurityService {
     }
 
     /**
+     * Checks whether the current user holds the exact non-entity permission
+     * {@code <currentPermissionPrefix>:<permissionSuffix>} (for example
+     * {@code "ServiceInitialization:write"}), without allowing selector wildcards.
+     */
+    public boolean hasExactPermissionInCurrentContext(String permissionSuffix) {
+        if (permissionSuffix == null || permissionSuffix.isBlank()) {
+            return false;
+        }
+        String permissionPrefix = apiContextResolver.getCurrentPermissionPrefix();
+        return hasExactPermission(permissionPrefix + ":" + permissionSuffix);
+    }
+
+    /**
      * Extension hook matching a single permission string against {@code <prefix>[:<selector>]<suffix>}.
      */
     protected boolean matchesPermission(String permissionName, String prefix, String suffix) {

@@ -49,11 +49,16 @@ export class ChannelsComponent {
 
   activeFilters = signal<Map<string, FilterDefinition>>(new Map());
 
-  filterConfigs: ColumnFilterConfig[] = [
-    { field: 'id', type: 'string', label: 'ID' },
-    { field: 'allowedCountryRefs', type: 'collection', label: 'Allowed Countries' },
-    { field: 'priceRepresentationMode', type: 'string', label: 'Price Representation Mode' }
-  ];
+  filterConfigs = computed<ColumnFilterConfig[]>(() => {
+    const configs: ColumnFilterConfig[] = [
+      { field: 'id', type: 'string', label: 'ID' },
+      { field: 'allowedCountryRefs', type: 'collection', label: 'Allowed Countries' },
+    ];
+    if (this.hasPriceRepresentationMode()) {
+      configs.push({ field: 'priceRepresentationMode', type: 'string', label: 'Price Representation Mode' });
+    }
+    return configs;
+  });
 
   constructor() {
     this.route.queryParams.subscribe(params => {
@@ -136,7 +141,7 @@ export class ChannelsComponent {
   }
 
   getActiveFilter(field: string): FilterDefinition | null { return this.activeFilters().get(field) ?? null; }
-  getFilterConfig(field: string): ColumnFilterConfig | undefined { return this.filterConfigs.find(c => c.field === field); }
+  getFilterConfig(field: string): ColumnFilterConfig | undefined { return this.filterConfigs().find(c => c.field === field); }
 
   toggleSelection(id: string): void {
     const selected = new Set(this.selectedChannels());

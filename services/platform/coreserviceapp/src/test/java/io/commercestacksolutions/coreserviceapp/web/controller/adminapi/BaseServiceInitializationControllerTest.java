@@ -117,8 +117,8 @@ class BaseServiceInitializationControllerTest {
         PreAuthorize loadAuth = load.getAnnotation(PreAuthorize.class);
         assertNotNull(previewAuth);
         assertNotNull(loadAuth);
-        assertTrue(previewAuth.value().contains("hasPermissionForAction('ServiceInitialization', 'write')"));
-        assertTrue(loadAuth.value().contains("hasPermissionForAction('ServiceInitialization', 'write')"));
+        assertTrue(previewAuth.value().contains("hasExactPermissionInCurrentContext('ServiceInitialization:write')"));
+        assertTrue(loadAuth.value().contains("hasExactPermissionInCurrentContext('ServiceInitialization:write')"));
     }
 
     private static class SyncController extends BaseServiceInitializationController {

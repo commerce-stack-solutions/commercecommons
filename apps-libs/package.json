@@ -8,7 +8,8 @@
     "build:corebusiness": "ng build corebusiness",
     "build": "npm run build:core && npm run build:corebusiness",
     "test:core": "ng test core --watch=false",
-    "test": "npm run test:core"
+    "test:corebusiness": "ng test corebusiness --watch=false",
+    "test": "npm run test:core && npm run test:corebusiness"
   },
   "prettier": {
     "printWidth": 100,

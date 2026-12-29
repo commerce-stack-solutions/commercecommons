@@ -9,6 +9,7 @@ import io.commercestacksolutions.commons.service.approle.AppRoleService;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
@@ -55,7 +56,16 @@ public class SetupDataImportManager implements SelectiveDataImportManager {
                                   AuthorizationContext authorizationContext,
                                   CommonAppPermissionService appPermissionService,
                                   AppRoleService appRoleService,
-                                  @Autowired(required = false) ApiContextResolver apiContextResolver) {
+                                  ObjectProvider<ApiContextResolver> apiContextResolverProvider) {
+        this(dataImporters, authorizationContext, appPermissionService, appRoleService,
+                apiContextResolverProvider != null ? apiContextResolverProvider.getIfAvailable() : null);
+    }
+
+    public SetupDataImportManager(List<SetupDataImporter> dataImporters,
+                                  AuthorizationContext authorizationContext,
+                                  CommonAppPermissionService appPermissionService,
+                                  AppRoleService appRoleService,
+                                  ApiContextResolver apiContextResolver) {
         this.dataImporters = dataImporters;
         this.authorizationContext = authorizationContext;
         this.appPermissionService = appPermissionService;
@@ -67,7 +77,7 @@ public class SetupDataImportManager implements SelectiveDataImportManager {
                                   AuthorizationContext authorizationContext,
                                   CommonAppPermissionService appPermissionService,
                                   AppRoleService appRoleService) {
-        this(dataImporters, authorizationContext, appPermissionService, appRoleService, null);
+        this(dataImporters, authorizationContext, appPermissionService, appRoleService, (ApiContextResolver) null);
     }
 
     @PostConstruct

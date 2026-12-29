@@ -48,7 +48,7 @@ public abstract class BaseServiceInitializationController {
     @Operation(summary = "Get preview of data files", responses = {
             @ApiResponse(responseCode = "200", description = "Successfully retrieved file list")
     })
-    @PreAuthorize("@permissionSecurityService.hasPermissionForAction('ServiceInitialization', 'write')")
+    @PreAuthorize("@permissionSecurityService.hasExactPermissionInCurrentContext('ServiceInitialization:write')")
     @GetMapping("/preview")
     public ResponseEntity<Map<String, Object>> getDataFilesPreview() {
         Map<String, Object> preview = new LinkedHashMap<>();
@@ -66,7 +66,7 @@ public abstract class BaseServiceInitializationController {
                     @ApiResponse(responseCode = "201", description = "Data loading started successfully (asynchronous mode)"),
                     @ApiResponse(responseCode = "400", description = "Invalid request - at least one data type must be selected")
             })
-    @PreAuthorize("@permissionSecurityService.hasPermissionForAction('ServiceInitialization', 'write')")
+    @PreAuthorize("@permissionSecurityService.hasExactPermissionInCurrentContext('ServiceInitialization:write')")
     @PostMapping("/load")
     public ResponseEntity<Map<String, String>> loadData(
             @RequestParam(name = "essential", required = false, defaultValue = "false") boolean essential,
