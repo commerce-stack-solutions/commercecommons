@@ -66,42 +66,44 @@
             </div>
           </div>
 
-          <div class="row mb-3">
-            <label for="priceRepresentationMode" class="col-sm-3 col-form-label">
-              {{ 'common.fields.priceRepresentationMode' | transloco }} @if ('priceRepresentationMode' | isMandatory: meta()) { <span class="text-danger">*</span> }
-            </label>
-            <div class="col-sm-9">
-              <div class="d-flex align-items-start gap-2">
-                <app-enum-selector
-                  [values]="priceRepresentationModeValues"
-                  formControlName="priceRepresentationMode"
-                  [required]="isMandatory('priceRepresentationMode')"
-                  [isInvalid]="(form.get('priceRepresentationMode')?.invalid && form.get('priceRepresentationMode')?.touched) || hasFieldError('priceRepresentationMode')"
-                  placeholder="{{ 'common.fields.priceRepresentationModePlaceholder' | transloco }}">
-                </app-enum-selector>
-                @if (form.get('priceRepresentationMode')?.value) {
-                  <span class="text-muted" style="cursor: help;" [title]="getPriceRepresentationModeDescription(form.get('priceRepresentationMode')?.value)">
-                    <i class="bi bi-info-circle"></i>
-                  </span>
-                }
-              </div>
-              @if (form.get('priceRepresentationMode')?.invalid && form.get('priceRepresentationMode')?.touched) {
-                <div class="invalid-feedback d-block">
-                  {{ 'common.messages.requiredField' | transloco }}
-                </div>
-              }
-              @if (hasFieldError('priceRepresentationMode')) {
-                <div class="invalid-feedback d-block">
-                  @for (error of getFieldErrors('priceRepresentationMode'); track error) {
-                    <div>{{ error }}</div>
+          @if (hasPriceRepresentationMode()) {
+            <div class="row mb-3">
+              <label for="priceRepresentationMode" class="col-sm-3 col-form-label">
+                {{ 'common.fields.priceRepresentationMode' | transloco }} @if ('priceRepresentationMode' | isMandatory: meta()) { <span class="text-danger">*</span> }
+              </label>
+              <div class="col-sm-9">
+                <div class="d-flex align-items-start gap-2">
+                  <app-enum-selector
+                    [values]="priceRepresentationModeValues"
+                    formControlName="priceRepresentationMode"
+                    [required]="isMandatory('priceRepresentationMode')"
+                    [isInvalid]="(form.get('priceRepresentationMode')?.invalid && form.get('priceRepresentationMode')?.touched) || hasFieldError('priceRepresentationMode')"
+                    placeholder="{{ 'common.fields.priceRepresentationModePlaceholder' | transloco }}">
+                  </app-enum-selector>
+                  @if (form.get('priceRepresentationMode')?.value) {
+                    <span class="text-muted" style="cursor: help;" [title]="getPriceRepresentationModeDescription(form.get('priceRepresentationMode')?.value)">
+                      <i class="bi bi-info-circle"></i>
+                    </span>
                   }
                 </div>
-              }
-              @if (form.get('priceRepresentationMode')?.value) {
-                <small class="form-text text-muted">{{ getPriceRepresentationModeDescription(form.get('priceRepresentationMode')?.value) }}</small>
-              }
+                @if (form.get('priceRepresentationMode')?.invalid && form.get('priceRepresentationMode')?.touched) {
+                  <div class="invalid-feedback d-block">
+                    {{ 'common.messages.requiredField' | transloco }}
+                  </div>
+                }
+                @if (hasFieldError('priceRepresentationMode')) {
+                  <div class="invalid-feedback d-block">
+                    @for (error of getFieldErrors('priceRepresentationMode'); track error) {
+                      <div>{{ error }}</div>
+                    }
+                  </div>
+                }
+                @if (form.get('priceRepresentationMode')?.value) {
+                  <small class="form-text text-muted">{{ getPriceRepresentationModeDescription(form.get('priceRepresentationMode')?.value) }}</small>
+                }
+              </div>
             </div>
-          </div>
+          }
 
           <div class="row mb-3">
             <label for="allowedCountryRefs" class="col-sm-3 col-form-label">{{ 'common.fields.allowedCountryRefs' | transloco }}</label>

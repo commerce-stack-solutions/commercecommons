@@ -40,12 +40,14 @@
             <app-column-filter [config]="config" [activeFilter]="getActiveFilter('allowedCountryRefs')" (filterApplied)="onFilterApplied($event)" (filterRemoved)="onFilterRemoved($event)"></app-column-filter>
           }
         </th>
-        <th class="sortable">
-          <span (click)="sortByField('priceRepresentationMode')">{{ 'common.fields.priceRepresentationMode' | transloco }}{{ getSortIndicator('priceRepresentationMode') }}</span>
-          @if (getFilterConfig('priceRepresentationMode'); as config) {
-            <app-column-filter [config]="config" [activeFilter]="getActiveFilter('priceRepresentationMode')" (filterApplied)="onFilterApplied($event)" (filterRemoved)="onFilterRemoved($event)"></app-column-filter>
-          }
-        </th>
+        @if (hasPriceRepresentationMode()) {
+          <th class="sortable">
+            <span (click)="sortByField('priceRepresentationMode')">{{ 'common.fields.priceRepresentationMode' | transloco }}{{ getSortIndicator('priceRepresentationMode') }}</span>
+            @if (getFilterConfig('priceRepresentationMode'); as config) {
+              <app-column-filter [config]="config" [activeFilter]="getActiveFilter('priceRepresentationMode')" (filterApplied)="onFilterApplied($event)" (filterRemoved)="onFilterRemoved($event)"></app-column-filter>
+            }
+          </th>
+        }
         <th>{{ 'common.fields.actions' | transloco }}</th>
       </tr>
     </thead>
@@ -63,11 +65,13 @@
               <span class="badge bg-secondary me-1">{{ ref }}</span>
             }
           </td>
-          <td>
-            @if (channel.priceRepresentationMode) {
-              <span class="badge bg-primary">{{ channel.priceRepresentationMode }}</span>
-            }
-          </td>
+          @if (hasPriceRepresentationMode()) {
+            <td>
+              @if (channel.priceRepresentationMode) {
+                <span class="badge bg-primary">{{ channel.priceRepresentationMode }}</span>
+              }
+            </td>
+          }
           <td>
             <a [routerLink]="['/' + lang(), 'channels', channel.id, 'edit']" class="btn btn-sm btn-outline-primary me-1" [class.disabled]="!permissionService.hasWritePermission('Channel')">
               <i class="bi bi-pencil"></i> {{ 'common.actions.edit' | transloco }}

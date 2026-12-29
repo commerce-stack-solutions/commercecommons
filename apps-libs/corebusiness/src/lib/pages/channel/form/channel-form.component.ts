@@ -52,6 +52,13 @@ export class ChannelFormComponent implements OnInit {
   showSaveKeyHint = signal(false);
   meta = signal<MetaInfo | null>(null);
   priceRepresentationModeValues: string[] = [];
+  hasPriceRepresentationMode = computed(() => {
+    const m = this.meta();
+    return Boolean(
+      m?.enumValues?.['priceRepresentationMode']?.length ||
+      m?.mandatoryFields?.includes('priceRepresentationMode')
+    );
+  });
 
   countriesDataSource = (searchTerm: string, page: number): Observable<ReferenceDataSourceResult> => {
     const query = searchTerm ? `isoKey:*${searchTerm}*` : undefined;
@@ -81,10 +88,7 @@ export class ChannelFormComponent implements OnInit {
     } else {
       this.channelsService.getMeta().subscribe({
         next: (metaInfo) => {
-          this.meta.set(metaInfo);
-          if (metaInfo?.enumValues?.['priceRepresentationMode']) {
-            this.priceRepresentationModeValues = metaInfo.enumValues['priceRepresentationMode'];
-          }
+          this.applyMeta(metaInfo);
           this.loading.set(false);
         },
         error: () => this.loading.set(false)
@@ -96,8 +100,22 @@ export class ChannelFormComponent implements OnInit {
     this.form = this.fb.group({
       id: [{ value: '', disabled: this.isEditMode() }, [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
       allowedCountryRefs: [[]],
-      priceRepresentationMode: [null, Validators.required]
+      priceRepresentationMode: [null]
     });
+  }
+
+  private applyMeta(metaInfo: MetaInfo | null): void {
+    this.meta.set(metaInfo);
+    this.priceRepresentationModeValues = metaInfo?.enumValues?.['priceRepresentationMode'] ?? [];
+    const modeControl = this.form?.get('priceRepresentationMode');
+    if (modeControl) {
+      if (metaInfo?.mandatoryFields?.includes('priceRepresentationMode')) {
+        modeControl.setValidators([Validators.required]);
+      } else {
+        modeControl.clearValidators();
+      }
+      modeControl.updateValueAndValidity();
+    }
   }
 
   loadChannel(id: string): void {
@@ -106,10 +124,7 @@ export class ChannelFormComponent implements OnInit {
     this.channelsService.getChannel(id).subscribe({
       next: (channel: Channel) => {
         if (channel.$meta) {
-          this.meta.set(channel.$meta);
-          if (channel.$meta.enumValues?.['priceRepresentationMode']) {
-            this.priceRepresentationModeValues = channel.$meta.enumValues['priceRepresentationMode'];
-          }
+          this.applyMeta(channel.$meta);
         }
         const patchData = {
           id: channel.id,
@@ -150,7 +165,7 @@ export class ChannelFormComponent implements OnInit {
     if (JSON.stringify(currentRefs) !== JSON.stringify(originalRefs)) {
       patches.push({ op: 'replace', path: '/allowedCountryRefs', value: currentRefs });
     }
-    if (formValue.priceRepresentationMode !== original.priceRepresentationMode) {
+    if (this.hasPriceRepresentationMode() && formValue.priceRepresentationMode !== original.priceRepresentationMode) {
       patches.push({ op: 'replace', path: '/priceRepresentationMode', value: formValue.priceRepresentationMode });
     }
     return patches;
@@ -188,7 +203,7 @@ export class ChannelFormComponent implements OnInit {
       const channel: Channel = {
         id: formValue.id,
         allowedCountryRefs: formValue.allowedCountryRefs || [],
-        priceRepresentationMode: formValue.priceRepresentationMode
+        ...(this.hasPriceRepresentationMode() ? { priceRepresentationMode: formValue.priceRepresentationMode } : {})
       };
       this.channelsService.createChannel(channel).subscribe({
         next: (response: any) => {

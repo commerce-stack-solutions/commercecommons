@@ -3,6 +3,7 @@ import { Component, signal, inject, computed } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { ChannelsService } from '../../service/channel/channels.service';
 import { Channel } from '../../model/channel/channel.model';
+import { MetaInfo } from '../../model/meta-info.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SessionService } from '../../service/session.service';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -28,6 +29,15 @@ export class ChannelsComponent {
   lang = computed(() => this.sessionService.language());
 
   channels = signal<Channel[]>([]);
+  meta = signal<MetaInfo | null>(null);
+  hasPriceRepresentationMode = computed(() => {
+    const m = this.meta();
+    return Boolean(
+      m?.enumValues?.['priceRepresentationMode']?.length ||
+      m?.mandatoryFields?.includes('priceRepresentationMode') ||
+      this.channels().some(c => c.priceRepresentationMode != null)
+    );
+  });
   page = signal(0);
   pageSize = signal(50);
   totalItems = signal(0);
@@ -73,6 +83,7 @@ export class ChannelsComponent {
       .subscribe({
         next: (data: any) => {
           this.channels.set(data.items ?? []);
+          this.meta.set(data.$meta ?? null);
           const info = data.$info?.paging;
           this.totalItems.set(info?.['total-items'] ?? 0);
           this.totalPages.set(info?.['total-pages'] ?? 0);

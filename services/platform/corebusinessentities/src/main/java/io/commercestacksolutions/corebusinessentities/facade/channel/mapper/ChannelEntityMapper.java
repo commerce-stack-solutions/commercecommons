@@ -5,7 +5,6 @@ import io.commercestacksolutions.commons.mapper.RestRequestMappingContext;
 import io.commercestacksolutions.commons.mapper.exception.DataMappingException;
 import io.commercestacksolutions.corebusinessentities.commons.messagekeys.MessageKeys;
 import io.commercestacksolutions.corebusinessentities.dataaccess.channel.entity.ChannelEntity;
-import io.commercestacksolutions.corebusinessentities.dataaccess.channel.pricerepresentationmode.PriceRepresentationModeType;
 import io.commercestacksolutions.corebusinessentities.dataaccess.country.entity.CountryEntity;
 import io.commercestacksolutions.corebusinessentities.facade.channel.restentity.ChannelRestEntity;
 import io.commercestacksolutions.corebusinessentities.service.country.CountryService;
@@ -17,6 +16,14 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Maps {@link ChannelRestEntity} requests to {@link ChannelEntity}.
+ *
+ * <p>Applications that extend {@code ChannelEntity} / {@code ChannelRestEntity} via CDF
+ * can subclass this mapper (marking the subclass {@code @Primary @Component}) and override
+ * {@link #convertExtensions(ChannelRestEntity, ChannelEntity, RestRequestMappingContext)}
+ * to map domain-specific fields (Open-Closed Principle).</p>
+ */
 @Component
 public class ChannelEntityMapper extends AbstractMapper<ChannelRestEntity, ChannelEntity, RestRequestMappingContext<String>> {
 
@@ -55,6 +62,14 @@ public class ChannelEntityMapper extends AbstractMapper<ChannelRestEntity, Chann
             target.setAllowedCountryRefs(new HashSet<>());
         }
 
-        target.setPriceRepresentationMode(source.getPriceRepresentationMode() != null ? new PriceRepresentationModeType(source.getPriceRepresentationMode()) : null);
+        convertExtensions(source, target, context);
+    }
+
+    /**
+     * Extension hook for subclasses to map application-specific CDF extension fields
+     * from {@link ChannelRestEntity} onto {@link ChannelEntity}.
+     */
+    protected void convertExtensions(ChannelRestEntity source, ChannelEntity target, RestRequestMappingContext<String> context) throws DataMappingException {
+        // Default no-op; subclasses override for domain-specific Channel extensions.
     }
 }
