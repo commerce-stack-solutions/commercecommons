@@ -1,0 +1,62 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "newProjectRoot": ".",
+  "projects": {
+    "core": {
+      "projectType": "library",
+      "root": "core",
+      "sourceRoot": "core/src",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "core/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "core/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "core/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "corebusiness": {
+      "projectType": "library",
+      "root": "corebusiness",
+      "sourceRoot": "corebusiness/src",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "corebusiness/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "corebusiness/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "corebusiness/tsconfig.spec.json"
+          }
+        }
+      }
+    }
+  },
+  "cli": {
+    "analytics": false
+  }
+}

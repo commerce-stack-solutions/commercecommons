@@ -1,0 +1,67 @@
+plugins {
+    id 'java'
+    id 'io.commercestacksolutions.cdf-codegen'
+}
+
+group = 'io.commercestacksolutions'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+// Root project only orchestrates CDF code generation and tests across all
+// platform subprojects; consuming applications include the platform modules
+// directly via settings.gradle (COMMERCE_STACK_PLATFORM_DIR).
+allprojects {
+    tasks.withType(Test).configureEach {
+        jvmArgs '-Xshare:off'
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            exclude 'io/commercestacksolutions/coreserviceapp/**'
+            exclude 'io/commercestacksolutions/corebusinessentities/**'
+        }
+    }
+}
+
+project(':coreserviceapp') {
+    afterEvaluate {
+        sourceSets {
+            main {
+                java {
+                    srcDir(rootProject.layout.buildDirectory.dir("generated/sources/cdf/java"))
+                    exclude 'io/commercestacksolutions/corebusinessentities/**'
+                }
+            }
+        }
+        compileJava.dependsOn(rootProject.tasks.named('generateClassesFromCDF'))
+    }
+}
+
+project(':corebusinessentities') {
+    afterEvaluate {
+        sourceSets {
+            main {
+                java {
+                    srcDir(rootProject.layout.buildDirectory.dir("generated/sources/cdf/java"))
+                    exclude 'io/commercestacksolutions/coreserviceapp/**'
+                }
+            }
+        }
+        compileJava.dependsOn(rootProject.tasks.named('generateClassesFromCDF'))
+    }
+}
+
+tasks.named('test') {
+    dependsOn ':commons:test', ':coreserviceapp:test', ':corebusinessentities:test'
+}

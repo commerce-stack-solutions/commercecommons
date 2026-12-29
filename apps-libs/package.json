@@ -1,0 +1,51 @@
+{
+  "name": "commercecommons-apps-libs",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "ng": "ng",
+    "build:core": "ng build core",
+    "build:corebusiness": "ng build corebusiness",
+    "build": "npm run build:core && npm run build:corebusiness",
+    "test:core": "ng test core --watch=false",
+    "test": "npm run test:core"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "engines": {
+    "node": "^26.0.0"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@jsverse/transloco": "^8.4.1",
+    "angular-oauth2-oidc": "^22.0.2",
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "jsdom": "^31.3.0",
+    "ng-packagr": "^22.3.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
