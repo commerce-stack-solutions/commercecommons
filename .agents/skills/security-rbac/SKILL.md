@@ -404,8 +404,24 @@ For public APIs, use organization context:
 - Check group path starts with `/organizations/` (configurable prefix)
 - Ensure user is member of organization group in Keycloak
 
+# Mandatory Verification & Documentation ([Definition of Done](../definition-of-done/SKILL.md))
+
+Every RBAC, permission, role, or public/admin API security change MUST complete:
+
+1. **Unit Tests:** Test claim extraction, context resolution, guards, and permission helpers without Spring context (`./gradlew test`, `npm test`).
+2. **Controller / Integration Security Tests (real `SecurityConfig`, NO `TestSecurityConfig` bypass):**
+   - Test `401 Unauthorized` (unauthenticated admin access), `403 Forbidden` (missing role/permission, cross-namespace isolation between `*.admin:*` and `*.public:*`), and authorized roles (`Admin`, `Contributor`, `Reader`, `AnonymousUser`, `Previewer`, etc.).
+   - Verify `DevProfileStartupTest` and Flyway `V1.0.0` / migration tests seed identical roles & permissions.
+3. **Postman Collection & Newman Execution:**
+   - Extend the service's Postman collection (`postman/*-postmancollection.json`) with auth/RBAC Happy Path and Angry Path (`401`/`403`) requests and **execute via Newman** per [`postman-collection-tester`](../postman-collection-tester/SKILL.md).
+4. **Technical Documentation & User Guide (Mandatory):**
+   - Update Technical Docs (`docs/architecture.md`, `README.md`, `docs/backend/020-development/021-security-implementation-guide.md`) with new namespaces, permissions, roles, and security rules.
+   - Update the User Guide / Handbuch (`docs/userguide/de/010_handbuch.md` / `050-rbac-and-user-guide.md`) including the RBAC role/permission matrix and Keycloak setup instructions.
+
 # Relevant Resources
 
+- [Definition of Done](../definition-of-done/SKILL.md)
+- [Postman Collection Tester](../postman-collection-tester/SKILL.md)
 - [Security Implementation Guide (Service)](../../../docs/backend/020-development/021-security-implementation-guide.md) - Backend security technical details
 - [Security Implementation Guide (App)](../../../docs/frontend/020-development/020-security-implementation-guide.md) - Frontend security patterns
 - [RBAC and User Guide](../../../docs/backend/030-features/050-rbac-and-user-guide.md) - RBAC model overview and sample users

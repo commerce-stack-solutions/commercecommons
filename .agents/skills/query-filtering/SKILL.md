@@ -201,17 +201,19 @@ public YourListRestEntity getEntities(
 }
 ```
 
-## Step 7: Testing
-After implementation, create or update tests:
+## Step 7: Testing, Newman Execution & Documentation ([Definition of Done](../definition-of-done/SKILL.md))
+After implementation, **all** of the following are mandatory:
 
-1. **Controller Integration Tests**: Test actual DB-backed filtering with various query patterns
-2. **Postman Collection**: Add example requests demonstrating query filtering
-3. **Update API Documentation**: Include query filter examples in OpenAPI/Swagger annotations
+1. **Unit Tests:** Test custom query/specification builders, field whitelists, and frontend query helper functions (`./gradlew test`, `npm test`).
+2. **Controller / Integration Tests:** Test actual DB-backed filtering with Happy Path patterns (equality, wildcard, range, `hasAny`/`hasAll`, `OR`/`AND` batch lookups) AND Angry Path / Security cases (invalid syntax `400`, disallowed/internal field `400`, ensuring `q` cannot bypass mandatory visibility or permission filters).
+3. **Postman Collection & Newman Execution:** Add Happy Path and Angry Path `q` filter requests with `pm.test(...)` assertions to the service's Postman collection (`postman/*-postmancollection.json`) and **execute via Newman** per [`postman-collection-tester`](../postman-collection-tester/SKILL.md).
+4. **Technical Documentation & User Guide:** Update OpenAPI/Swagger `@Parameter` descriptions, `docs/architecture.md`, service `README.md`, and the application User Guide / Handbuch (column filters, search syntax examples).
 
 **Test Examples:**
 - Simple field match: `field:value`
 - Comparison: `price:>100`
 - Range: `date:[2024-01-01 TO 2024-12-31]`
+- Collection membership: `channelRefs.hasAny:(dach-sales-channel)` / `channelRefs.hasAll:(ch1,ch2)`
 - Logical operators: `(status:ACTIVE OR status:PENDING) AND price:<1000`
 - Exists check: `optionalField.exists:true`
 
