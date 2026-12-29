@@ -78,7 +78,7 @@ services/doc/
 
 - [Query Filtering - Usage](030-features/010-query-filtering-usage.md) — How to use the Lucene-like `q` parameter
 - [Query Filtering - Implementation](030-features/020-query-filtering-implementation.md) — How to add query filtering to new entities
-- [Bulk Update of Price Rows](030-features/030-bulk-update-pricerows.md) — Smart field-matching bulk create/update
+- [Bulk Update of Price Rows](../../../priceprovider/services/doc/030-features/030-bulk-update-pricerows.md) *(in `priceprovider`)* — Smart field-matching bulk create/update
 - [Channel-Country Consistency - Business Guide](030-features/050-channels-countries/010-business-guide.md) — Business rules for channel-country validation
 - [Channel-Country Consistency - Developer Guide](030-features/050-channels-countries/020-developer-guide.md) — Implementation and validation architecture
 - [RBAC and User Guide](030-features/050-rbac-and-user-guide.md) — RBAC model, sample users, and organization concept
@@ -93,10 +93,10 @@ services/doc/
 - [General Concepts](040-api-reference/010-general-concept.md) — Typical REST call patterns
 - [Error Codes](040-api-reference/020-error-codes.md) — Error response format, HTTP status codes
 
-### Service Applications
+### Service Applications (in application repositories)
 
-- [Public Price API - Integration Guide](050-service-applications/010-priceprovider/010-public-price-api/010-integration-guide.md) — API for external consumers
-- [Public Price API - Developer Guide](050-service-applications/010-priceprovider/010-public-price-api/020-developer-guide.md) — Architecture, strategies, extensibility
+- [Public Price API - Integration Guide](../../../priceprovider/services/doc/050-service-applications/010-priceprovider/010-public-price-api/010-integration-guide.md) *(in `priceprovider`)* — API for external consumers
+- [Public Price API - Developer Guide](../../../priceprovider/services/doc/050-service-applications/010-priceprovider/010-public-price-api/020-developer-guide.md) *(in `priceprovider`)* — Architecture, strategies, extensibility
 
 ## Quick Links
 
@@ -112,6 +112,6 @@ services/doc/
 | Understanding REST error handling | [Error Codes](040-api-reference/020-error-codes.md) |
 | Using the query filter API | [Query Filtering Usage](030-features/010-query-filtering-usage.md) |
 | Adding query filtering to new entity | [Query Filtering Implementation](030-features/020-query-filtering-implementation.md) |
-| Using the public price API | [Public Price API - Integration Guide](050-service-applications/010-priceprovider/010-public-price-api/010-integration-guide.md) |
+| Using the public price API | [Public Price API - Integration Guide](../../../priceprovider/services/doc/050-service-applications/010-priceprovider/010-public-price-api/010-integration-guide.md) |
 | Initial service setup and bootstrap | [Service Initialization](030-features/070-service-initialization.md) |
 | Testing the API with Postman | [Postman Collection Guide](020-development/040-postman.md) |

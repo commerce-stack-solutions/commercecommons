@@ -58,8 +58,8 @@ export class ExampleComponent {
 
 ## Project Documentation
 
-- [Angular Development Guide](../../../apps/priceprovider/doc/020-development/010-development-guide.md)
-- [Localized String Field Edit Component](../../../apps/priceprovider/doc/040-components/localized-stringfield-edit.md)
-- [Reference Edit Component](../../../apps/priceprovider/doc/040-components/reference-edit.md)
-- [Security Implementation Guide](../../../apps/priceprovider/doc/020-development/020-security-implementation-guide.md)
-- [i18n Guide](../../../apps/priceprovider/doc/020-development/030-i18n-guide.md)
+- [Angular Development Guide](../../../docs/frontend/020-development/010-development-guide.md)
+- [Localized String Field Edit Component](../../../docs/frontend/040-components/localized-stringfield-edit.md)
+- [Reference Edit Component](../../../docs/frontend/040-components/reference-edit.md)
+- [Security Implementation Guide](../../../docs/frontend/020-development/020-security-implementation-guide.md)
+- [i18n Guide](../../../docs/frontend/020-development/030-i18n-guide.md)

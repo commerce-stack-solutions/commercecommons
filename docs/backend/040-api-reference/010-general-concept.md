@@ -213,7 +213,7 @@ Creates or updates multiple entities in a single request (max. 100 items).
 - Returns `200 OK` / `207 Multi-Status` with the list of resulting entities; per-item error messages are embedded in the response
 - Returns `400 Bad Request` if the batch exceeds the limit
 
-For a detailed overview of matching strategies per entity, see [030-bulk-update-pricerows.md](../030-features/030-bulk-update-pricerows.md#bulk-create-or-update-matching-strategy-per-entity).
+For a detailed overview of matching strategies per entity, see [030-bulk-update-pricerows.md](../../../../priceprovider/services/doc/030-features/030-bulk-update-pricerows.md#bulk-create-or-update-matching-strategy-per-entity).
 
 ```
 POST /api/admin/pricerows/bulk-create-or-update

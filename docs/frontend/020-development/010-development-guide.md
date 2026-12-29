@@ -422,7 +422,7 @@ The `$meta` API returns complete, structural metadata about an entity from the R
 
 For details on how the dynamic frontend components utilize this metadata, see the dedicated documentation page: [Dynamic Generic UI Components](../040-components/050-generic-ui-components.md).
 
-For backend implementation details (annotations, registry, service-layer validation) see [060-meta-annotation-concept.md](../../../services/applications/priceprovider/doc/030-features/060-meta-annotation-concept.md).
+For backend implementation details (annotations, registry, service-layer validation) see [060-meta-annotation-concept.md](../../backend/030-features/060-meta-annotation-concept.md).
 
 ### `$meta` Response Fields
 

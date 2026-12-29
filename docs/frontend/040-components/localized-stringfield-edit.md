@@ -312,5 +312,5 @@ addLanguage(lang: string): void {
 
 ## Related Components
 
-- [`localized-stringfield-view`](../../../src/app/components/localized-stringfield-view/) - For displaying localized fields in read-only mode
+- [`localized-stringfield-view`](../../../apps-libs/core/src/lib/components/localized-stringfield-view/) - For displaying localized fields in read-only mode
 - Do NOT use `localized-name-input` (deprecated/unused)

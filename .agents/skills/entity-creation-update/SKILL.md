@@ -25,7 +25,7 @@ Before creating any entity, determine **where it belongs**:
 - `MessageKeys` classes in each module contain **only the keys used by that module** — add new keys only to the owning module's `MessageKeys`
 - After moving or adding a platform entity, the service application (`PriceProviderServiceApp`) must declare explicit `@EntityScan` covering all `dataaccess` packages from all platform modules
 
-See [Development Guide](../../../services/doc/020-development/010-development-guide.md) for the full module overview.
+See [Development Guide](../../../docs/backend/020-development/010-development-guide.md) for the full module overview.
 
 # Phase 1 - Domain Entity Setup - Data Access Layer
 - All core entities and RestEntities are metadata-driven and generated from Class Definition Format (CDF) JSON files.
@@ -35,8 +35,8 @@ See [Development Guide](../../../services/doc/020-development/010-development-gu
 - If you introduce or extend entities with enum also introduce a (NEW ENTITY)TypeEnumConstraint based on `io.commercestacksolutions.commons.dataaccess.dbupdate.AbstractEnumConstraintUpdater`.
 
 ## Relevant Resources during this phase
-- see [011-development-guide-data-access-layer.md](../../../services/doc/020-development/011-development-guide-data-access-layer.md)
-- see [016-cdf-code-generation-guide.md](../../../services/doc/020-development/016-cdf-code-generation-guide.md)
+- see [011-development-guide-data-access-layer.md](../../../docs/backend/020-development/011-development-guide-data-access-layer.md)
+- see [016-cdf-code-generation-guide.md](../../../docs/backend/020-development/016-cdf-code-generation-guide.md)
 
 # Phase 2 - Update Service Layer
 - introduce or extend an Entity Service that makes use of an interface
@@ -49,7 +49,7 @@ See [Development Guide](../../../services/doc/020-development/010-development-gu
 - create or update unit tests and integration tests
 
 ## Relevant Resources during this phase
-- see [012-development-guide-service-layer.md](../../../services/doc/020-development/012-development-guide-service-layer.md)
+- see [012-development-guide-service-layer.md](../../../docs/backend/020-development/012-development-guide-service-layer.md)
 
 # Phase 3 - Facade Layer, Controller Layer (REST API)
 In the next step you plan implement changes to the REST API by using facade layer, RestEntity and Mappers to convert similar to the existing entities
@@ -73,7 +73,7 @@ expected API calls for an entity :
 - update the postmancollection accordingly (Happy Path and Angry Path Requests with validations)
 
 ## Relevant Resources during this phase
-- see [013-development-guide-facade-layer.md](../../../services/doc/020-development/013-development-guide-facade-layer.md), [014-development-guide-controller-layer.md](../../../services/doc/020-development/014-development-guide-controller-layer.md)
+- see [013-development-guide-facade-layer.md](../../../docs/backend/020-development/013-development-guide-facade-layer.md), [014-development-guide-controller-layer.md](../../../docs/backend/020-development/014-development-guide-controller-layer.md)
 
 # Phase 4 - Extend REST API with Query Capabilities
 make sure the query capabilities work for a new entity too 
@@ -83,7 +83,7 @@ make sure the query capabilities work for a new entity too
 - update the postmancollection accordingly (Happy Path and Angry Path Requests) - and please note if you test them run the spring application with the dev profile (this ensures the sample and test data is loaded accordingly)
 
 ## Relevant Resources during this phase
-- see [020-query-filtering-implementation.md](../../../services/doc/030-features/020-query-filtering-implementation.md)
+- see [020-query-filtering-implementation.md](../../../docs/backend/030-features/020-query-filtering-implementation.md)
 
 # Phase 5 - Frontend / App Updates
 introduce updates of the frontend app to support new entities or fields
@@ -105,11 +105,11 @@ pages that are required
 - make use $meta as expand parameter information on edit form pages / enum selector component
 
 ## Relevant Resources during this phase
-- see [010-development-guide.md](../../../apps/priceprovider/doc/020-development/010-development-guide.md)
+- see [010-development-guide.md](../../../docs/frontend/020-development/010-development-guide.md)
 
 ## Translations
 Texts in templates (labels, form field names, button labels, Action names, Statuses, page names,etc..) need to be inserted via transloco translation keys. (introduce new translation keys only if really required)
 Make use of the [SKILL.md](../translation/SKILL.md)
 ### Relevant Resources during this phase
-- see [030-i18n-guide.md](../../../apps/priceprovider/doc/020-development/030-i18n-guide.md)
+- see [030-i18n-guide.md](../../../docs/frontend/020-development/030-i18n-guide.md)
 

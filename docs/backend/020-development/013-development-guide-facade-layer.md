@@ -394,7 +394,7 @@ GET /admin/api/pricerows/1?$expand=all
 GET /admin/api/pricerows?page=0&page-size=10&$expand=$info.taxation,$includes.unit
 ```
 
-For the Public Price API expand feature details, see [040-public-price-api/010-integration-guide.md](../030-features/040-public-price-api/010-integration-guide.md).
+For the Public Price API expand feature details, see [010-integration-guide.md](../../../../priceprovider/services/doc/050-service-applications/010-priceprovider/010-public-price-api/010-integration-guide.md).
 
 ### Response Without $expand (default)
 
