@@ -1,5 +1,6 @@
 package io.commercestacksolutions.commons.service.setup;
 
+import io.commercestacksolutions.commons.config.security.ApiContextResolver;
 import io.commercestacksolutions.commons.config.security.AuthorizationContext;
 import io.commercestacksolutions.commons.dataaccess.approle.entity.CommonAppPermission;
 import io.commercestacksolutions.commons.dataaccess.approle.entity.CommonAppRole;
@@ -38,6 +39,7 @@ public class SetupDataImportManager implements SelectiveDataImportManager {
     private final AuthorizationContext authorizationContext;
     private final CommonAppPermissionService appPermissionService;
     private final AppRoleService appRoleService;
+    private final ApiContextResolver apiContextResolver;
 
     @Value("${service-config.initialize.data-folder}")
     private String dataFolder;
@@ -52,11 +54,20 @@ public class SetupDataImportManager implements SelectiveDataImportManager {
     public SetupDataImportManager(List<SetupDataImporter> dataImporters,
                                   AuthorizationContext authorizationContext,
                                   CommonAppPermissionService appPermissionService,
-                                  AppRoleService appRoleService) {
+                                  AppRoleService appRoleService,
+                                  @Autowired(required = false) ApiContextResolver apiContextResolver) {
         this.dataImporters = dataImporters;
         this.authorizationContext = authorizationContext;
         this.appPermissionService = appPermissionService;
         this.appRoleService = appRoleService;
+        this.apiContextResolver = apiContextResolver;
+    }
+
+    public SetupDataImportManager(List<SetupDataImporter> dataImporters,
+                                  AuthorizationContext authorizationContext,
+                                  CommonAppPermissionService appPermissionService,
+                                  AppRoleService appRoleService) {
+        this(dataImporters, authorizationContext, appPermissionService, appRoleService, null);
     }
 
     @PostConstruct
@@ -83,33 +94,48 @@ public class SetupDataImportManager implements SelectiveDataImportManager {
     }
 
     /**
-     * Bootstrap minimal access control when database is empty.
-     * Creates the ServiceInitialization permission and Admin role to allow initial setup.
+     * Resolves the admin permission prefix used for bootstrapping minimal access control
+     * when the database has no permissions or roles yet.
      */
-    private void bootstrapMinimalAccess() {
+    protected String resolveBootstrapPermissionPrefix() {
+        return apiContextResolver != null ? apiContextResolver.getAdminPermissionPrefix() : null;
+    }
+
+    /**
+     * Bootstrap minimal access control when database is empty.
+     * Creates the ServiceInitialization permission, AppRole:read permission, and Admin role
+     * under the application's configured admin permission prefix.
+     */
+    protected void bootstrapMinimalAccess() {
         try {
             // Check if database is empty (no permissions and no roles)
             boolean hasPermissions = !appPermissionService.getAllAppPermissions().isEmpty();
             boolean hasRoles = !appRoleService.getAllAppRoles().isEmpty();
 
             if (!hasPermissions && !hasRoles) {
-                logger.info("Database is empty. Creating bootstrap permission and role for service initialization.");
+                String adminPrefix = resolveBootstrapPermissionPrefix();
+                if (adminPrefix == null || adminPrefix.isBlank()) {
+                    logger.warn("Database is empty, but no admin permission prefix is configured. Skipping bootstrap access creation.");
+                    return;
+                }
+
+                logger.info("Database is empty. Creating bootstrap permission and role for service initialization with prefix '{}'.", adminPrefix);
 
                 // Create the ServiceInitialization permission
                 CommonAppPermission initPermission = appPermissionService
-                    .createPermission("priceprovider.admin:ServiceInitialization:write", "Initialize service data");
+                    .createPermission(adminPrefix + ":ServiceInitialization:write", "Initialize service data");
                 logger.info("Created permission: {}", initPermission.getName());
 
                 // Create the AppRole:read permission (needed to load roles)
                 CommonAppPermission roleReadPermission = appPermissionService
-                    .createPermission("priceprovider.admin:AppRole:read", "Read app roles");
+                    .createPermission(adminPrefix + ":AppRole:read", "Read app roles");
                 logger.info("Created permission: {}", roleReadPermission.getName());
 
                 // Create the Admin role with both permissions
                 Set<CommonAppPermission> permissions = new HashSet<>();
                 permissions.add(initPermission);
                 permissions.add(roleReadPermission);
-                CommonAppRole adminRole = appRoleService.createRole("priceprovider.admin:Admin", "Full admin access", permissions);
+                CommonAppRole adminRole = appRoleService.createRole(adminPrefix + ":Admin", "Full admin access", permissions);
                 logger.info("Created role: {} with bootstrap permissions", adminRole.getName());
 
                 logger.info("Bootstrap complete. Admin users can now access the service initialization page.");

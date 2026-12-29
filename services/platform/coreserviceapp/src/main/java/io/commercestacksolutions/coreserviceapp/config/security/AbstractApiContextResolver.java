@@ -31,7 +31,8 @@ public abstract class AbstractApiContextResolver implements ApiContextResolver {
     /**
      * Permission prefix for admin API endpoints (e.g. {@code "priceprovider.admin"}).
      */
-    protected abstract String getAdminPermissionPrefix();
+    @Override
+    public abstract String getAdminPermissionPrefix();
 
     /**
      * Optional permission prefix for public API endpoints (e.g. {@code "priceprovider.public"}).

@@ -17,7 +17,7 @@ class AbstractApiContextResolverTest {
 
     private final AbstractApiContextResolver adminAndPublicResolver = new AbstractApiContextResolver() {
         @Override
-        protected String getAdminPermissionPrefix() {
+        public String getAdminPermissionPrefix() {
             return "app.admin";
         }
 
@@ -29,7 +29,7 @@ class AbstractApiContextResolverTest {
 
     private final AbstractApiContextResolver adminOnlyResolver = new AbstractApiContextResolver() {
         @Override
-        protected String getAdminPermissionPrefix() {
+        public String getAdminPermissionPrefix() {
             return "pdm.admin";
         }
     };
@@ -77,7 +77,7 @@ class AbstractApiContextResolverTest {
     void supportsCustomSubclassExtensionViaResolvePrefixFromRequest() {
         AbstractApiContextResolver customResolver = new AbstractApiContextResolver() {
             @Override
-            protected String getAdminPermissionPrefix() {
+            public String getAdminPermissionPrefix() {
                 return "partner.admin";
             }
 
