@@ -112,9 +112,11 @@ public class PublicPriceServiceIntegrationTest {
 
 ### Test Profile
 
-The test profile (`application-test.yaml`) uses H2 in-memory database with:
-- `spring.jpa.hibernate.ddl-auto: create-drop` – schema created fresh for each test class
+The test profile (`application-test.yaml` / `application-test.yml`) uses H2 in-memory database in PostgreSQL compatibility mode (`MODE=PostgreSQL`) with:
+- `spring.flyway.enabled: true` – executes the application's real Flyway migrations under `src/main/resources/db/migration/`
+- `spring.jpa.hibernate.ddl-auto: validate` – fails the test suite immediately if JPA entities and Flyway SQL diverge (whereas production/default uses `ddl-auto: none` for Kubernetes rolling-update compatibility; see [ADR-004](../010-architecture/024-adr004-database-migrations-and-ddl-strategy.md))
 - Sample data initialization disabled
+- Dedicated `FlywayMigrationAndRollbackTest`: validates all migrations and runs an automated `Up → Down → Up` rollback verification for every post-`1.0.0` migration using its paired script under `src/main/resources/db/rollback/`.
 
 ## Controller Tests
 

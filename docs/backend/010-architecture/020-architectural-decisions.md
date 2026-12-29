@@ -17,3 +17,4 @@ An Architectural Decision Record captures an important architectural decision ma
 |--------|--------------------------------------------------------|----------|
 | [ADR-001](021-adr001.md) | Database Selection and Scalability | Accepted |
 | [ADR-003](023-adr003-modul-and-extension-mechanisms.md) | Module and Extension Mechanisms | Accepted |
+| [ADR-004](024-adr004-database-migrations-and-ddl-strategy.md) | Database Migrations (Flyway), Hibernate `ddl-auto` Strategy, and Rollback Capability | Accepted |

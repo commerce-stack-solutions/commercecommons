@@ -14,11 +14,12 @@ services/doc/
 │   ├── 021-adr001.md                         ADR-001: Database Selection and Scalability
 │   ├── 022-adr002.md                         ADR-002: Previous architectural decisions
 │   ├── 023-adr003-modul-and-extension-mechanisms.md  ADR-003: Platform modules and CDF extension approach
+│   ├── 024-adr004-database-migrations-and-ddl-strategy.md  ADR-004: Flyway ownership, ddl-auto profile matrix, and rollbacks
 │   └── archimate/                            ArchiMate model files
 │
 ├── 020-development/
 │   ├── 010-development-guide.md              General development guide (platform vs application, module concept, entry point)
-│   ├── 011-development-guide-data-access-layer.md   Repositories, JPA Entities, Data Initialization
+│   ├── 011-development-guide-data-access-layer.md   Repositories, JPA Entities, Flyway Migrations, Data Initialization
 │   ├── 012-development-guide-service-layer.md       Business Logic, Transactions, Validation, IDD
 │   ├── 013-development-guide-facade-layer.md        DTO Mapping, $expand, PatchMapper, IDD Facade
 │   ├── 014-development-guide-controller-layer.md    REST Endpoints, OpenAPI, Exception Handling
@@ -61,6 +62,7 @@ services/doc/
 - [Architectural Decision Records](010-architecture/020-architectural-decisions.md) — ADR index and purpose
 - [ADR-001: Database Selection](010-architecture/021-adr001.md) — H2 for development, PostgreSQL / Cloud Spanner for production
 - [ADR-003: Module and Extension Mechanisms](010-architecture/023-adr003-modul-and-extension-mechanisms.md) — Platform modules, CDF plugin, entity extension approach
+- [ADR-004: Database Migrations & `ddl-auto` Strategy](010-architecture/024-adr004-database-migrations-and-ddl-strategy.md) — App-owned SemVer Flyway migrations, Kubernetes rolling-update safety, and rollback strategy
 
 ### Development
 
