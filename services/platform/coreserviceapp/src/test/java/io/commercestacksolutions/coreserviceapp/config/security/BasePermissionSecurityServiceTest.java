@@ -70,4 +70,20 @@ class BasePermissionSecurityServiceTest {
         assertFalse(service.hasExactPermission("app.admin:ServiceInitialization:delete"));
         assertFalse(service.hasExactPermission(null));
     }
+
+    @Test
+    void checksExactPermissionInCurrentContextWithoutAllowingSelectors() {
+        when(apiContextResolver.getCurrentPermissionPrefix()).thenReturn("pdm.admin");
+        doReturn(Set.of(
+                perm("pdm.admin:ServiceInitialization:write"),
+                perm("pdm.admin:CustomAction[scope=='x']:write"),
+                perm("other.admin:ServiceInitialization:write")
+        )).when(authorizationContext).getCurrentPermissions();
+
+        assertTrue(service.hasExactPermissionInCurrentContext("ServiceInitialization:write"));
+        assertFalse(service.hasExactPermissionInCurrentContext("CustomAction:write"));
+        assertFalse(service.hasExactPermissionInCurrentContext("ServiceInitialization:read"));
+        assertFalse(service.hasExactPermissionInCurrentContext(""));
+        assertFalse(service.hasExactPermissionInCurrentContext(null));
+    }
 }

@@ -11,7 +11,7 @@ export class ChannelsService {
   private coreConfig = inject(CORE_APP_CONFIG);
 
   getChannels(page: number, pageSize: number, sortBy?: string[], sortDirection?: string, query?: string): Observable<ChannelList> {
-    let params = new HttpParams().set('page', page.toString()).set('page-size', pageSize.toString());
+    let params = new HttpParams().set('page', page.toString()).set('page-size', pageSize.toString()).set('$expand', '$meta');
     if (sortBy && sortBy.length > 0) { sortBy.forEach(field => { params = params.append('sort-by', field); }); if (sortDirection) { params = params.set('sort-direction', sortDirection); } }
     if (query) { params = params.set('q', query); }
     return this.http.get<ChannelList>(`${this.coreConfig.apiBaseUrl}admin/api/channels`, { params });

@@ -17,6 +17,7 @@ import { MessageTranslationService } from '../../service/message-translation.ser
 import { Message } from '../../model/message.model';
 import { MetaInfo, FieldMetadata } from '../../model/meta-info.model';
 import { IsMandatoryPipe } from '../../pipes/is-mandatory.pipe';
+import { RegistryService } from '../../service/registry.service';
 
 @Component({
   selector: 'app-generic-form',
@@ -50,6 +51,7 @@ export class GenericFormComponent implements OnInit {
   sessionService = inject(SessionService);
   private permissionService = inject(PermissionService);
   private messageTranslationService = inject(MessageTranslationService);
+  private registryService = inject(RegistryService);
 
   lang = computed(() => this.sessionService.language());
 
@@ -538,27 +540,7 @@ export class GenericFormComponent implements OnInit {
   }
 
   getPermissionEntityType(plural: string): string {
-    const metaEntity = this.meta()?.entityType;
-    if (metaEntity) {
-      return metaEntity;
-    }
-    const lower = plural.toLowerCase();
-    if (lower === 'currencies') return 'Currency';
-    if (lower === 'channels') return 'Channel';
-    if (lower === 'pricerows') return 'PriceRow';
-    if (lower === 'groups') return 'Group';
-    if (lower === 'units') return 'Unit';
-    if (lower === 'taxclasses') return 'TaxClass';
-    if (lower === 'languages') return 'Language';
-    if (lower === 'countries') return 'Country';
-    if (lower === 'organizations') return 'Organization';
-    if (lower === 'app-roles') return 'AppRole';
-    if (lower === 'app-permissions') return 'AppPermission';
-    if (lower.endsWith('s')) {
-      const singular = plural.slice(0, -1);
-      return singular.charAt(0).toUpperCase() + singular.slice(1);
-    }
-    return plural.charAt(0).toUpperCase() + plural.slice(1);
+    return this.registryService.resolvePermissionEntityType(plural, this.meta());
   }
 
   getLabel(fieldName: string): string {

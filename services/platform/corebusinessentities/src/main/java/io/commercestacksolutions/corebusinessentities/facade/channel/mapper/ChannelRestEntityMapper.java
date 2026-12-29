@@ -11,6 +11,14 @@ import org.springframework.stereotype.Component;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Maps {@link ChannelEntity} to {@link ChannelRestEntity} responses.
+ *
+ * <p>Applications that extend {@code ChannelEntity} / {@code ChannelRestEntity} via CDF
+ * can subclass this mapper (marking the subclass {@code @Primary @Component}) and override
+ * {@link #convertExtensions(ChannelEntity, ChannelRestEntity, RestResponseMappingContext)}
+ * to populate domain-specific fields (Open-Closed Principle).</p>
+ */
 @Component
 public class ChannelRestEntityMapper extends AbstractMapper<ChannelEntity, ChannelRestEntity, RestResponseMappingContext> {
 
@@ -36,11 +44,19 @@ public class ChannelRestEntityMapper extends AbstractMapper<ChannelEntity, Chann
             target.setAllowedCountryRefs(new HashSet<>());
         }
 
-        target.setPriceRepresentationMode(source.getPriceRepresentationMode() != null ? source.getPriceRepresentationMode().code() : null);
+        convertExtensions(source, target, context);
 
         if (context.shouldExpand("$info")) {
             addInfoSection(source, target, context);
         }
+    }
+
+    /**
+     * Extension hook for subclasses to map application-specific CDF extension fields
+     * from {@link ChannelEntity} onto {@link ChannelRestEntity}.
+     */
+    protected void convertExtensions(ChannelEntity source, ChannelRestEntity target, RestResponseMappingContext context) {
+        // Default no-op; subclasses override for domain-specific Channel extensions.
     }
 
     private void addInfoSection(ChannelEntity source, ChannelRestEntity target, RestResponseMappingContext context) {

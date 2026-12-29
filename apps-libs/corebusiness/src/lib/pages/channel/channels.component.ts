@@ -3,6 +3,7 @@ import { Component, signal, inject, computed } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { ChannelsService } from '../../service/channel/channels.service';
 import { Channel } from '../../model/channel/channel.model';
+import { MetaInfo } from '../../model/meta-info.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SessionService } from '../../service/session.service';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -28,6 +29,15 @@ export class ChannelsComponent {
   lang = computed(() => this.sessionService.language());
 
   channels = signal<Channel[]>([]);
+  meta = signal<MetaInfo | null>(null);
+  hasPriceRepresentationMode = computed(() => {
+    const m = this.meta();
+    return Boolean(
+      m?.enumValues?.['priceRepresentationMode']?.length ||
+      m?.mandatoryFields?.includes('priceRepresentationMode') ||
+      this.channels().some(c => c.priceRepresentationMode != null)
+    );
+  });
   page = signal(0);
   pageSize = signal(50);
   totalItems = signal(0);
@@ -39,11 +49,16 @@ export class ChannelsComponent {
 
   activeFilters = signal<Map<string, FilterDefinition>>(new Map());
 
-  filterConfigs: ColumnFilterConfig[] = [
-    { field: 'id', type: 'string', label: 'ID' },
-    { field: 'allowedCountryRefs', type: 'collection', label: 'Allowed Countries' },
-    { field: 'priceRepresentationMode', type: 'string', label: 'Price Representation Mode' }
-  ];
+  filterConfigs = computed<ColumnFilterConfig[]>(() => {
+    const configs: ColumnFilterConfig[] = [
+      { field: 'id', type: 'string', label: 'ID' },
+      { field: 'allowedCountryRefs', type: 'collection', label: 'Allowed Countries' },
+    ];
+    if (this.hasPriceRepresentationMode()) {
+      configs.push({ field: 'priceRepresentationMode', type: 'string', label: 'Price Representation Mode' });
+    }
+    return configs;
+  });
 
   constructor() {
     this.route.queryParams.subscribe(params => {
@@ -73,6 +88,7 @@ export class ChannelsComponent {
       .subscribe({
         next: (data: any) => {
           this.channels.set(data.items ?? []);
+          this.meta.set(data.$meta ?? null);
           const info = data.$info?.paging;
           this.totalItems.set(info?.['total-items'] ?? 0);
           this.totalPages.set(info?.['total-pages'] ?? 0);
@@ -125,7 +141,7 @@ export class ChannelsComponent {
   }
 
   getActiveFilter(field: string): FilterDefinition | null { return this.activeFilters().get(field) ?? null; }
-  getFilterConfig(field: string): ColumnFilterConfig | undefined { return this.filterConfigs.find(c => c.field === field); }
+  getFilterConfig(field: string): ColumnFilterConfig | undefined { return this.filterConfigs().find(c => c.field === field); }
 
   toggleSelection(id: string): void {
     const selected = new Set(this.selectedChannels());

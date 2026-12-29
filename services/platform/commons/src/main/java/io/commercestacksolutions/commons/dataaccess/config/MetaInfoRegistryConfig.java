@@ -67,9 +67,11 @@ public class MetaInfoRegistryConfig {
             for (Field field : clazz.getDeclaredFields()) {
                 MetaDynamicEnum annotation = field.getAnnotation(MetaDynamicEnum.class);
                 if (annotation != null) {
-                    Class<?> beanType = annotation.beanType();
-                    List<String> keys = resolveDynamicEnumValues(beanType);
-                    enumValues.put(field.getName(), keys);
+                    Class<?> beanType = resolveBeanType(annotation);
+                    if (beanType != null) {
+                        List<String> keys = resolveDynamicEnumValues(beanType);
+                        enumValues.put(field.getName(), keys);
+                    }
                 }
             }
             clazz = clazz.getSuperclass();
@@ -79,6 +81,25 @@ public class MetaInfoRegistryConfig {
             metaInfo.setEnumValues(enumValues);
         }
         return metaInfo;
+    }
+
+    protected Class<?> resolveBeanType(MetaDynamicEnum annotation) {
+        if (annotation.beanType() != null && annotation.beanType() != Void.class) {
+            return annotation.beanType();
+        }
+        String className = annotation.beanTypeName();
+        if (className != null && !className.isBlank()) {
+            try {
+                ClassLoader classLoader = applicationContext.getClassLoader();
+                return classLoader != null
+                        ? Class.forName(className, false, classLoader)
+                        : Class.forName(className);
+            } catch (ClassNotFoundException e) {
+                throw new IllegalStateException(
+                        "Configured @MetaDynamicEnum beanTypeName not found on classpath: " + className, e);
+            }
+        }
+        return null;
     }
 
     private List<String> resolveDynamicEnumValues(Class<?> beanType) {

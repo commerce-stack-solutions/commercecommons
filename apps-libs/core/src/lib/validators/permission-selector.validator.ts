@@ -5,9 +5,9 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
  *
  * Permission format: <prefix>:<DataType>[<selector>]:<Action>
  * Examples:
- * - priceprovider.admin:PriceRow:read
- * - priceprovider.admin:PriceRow[currencyRef=='EUR']:read
- * - priceprovider.public:PriceRow[groupRefs isEmpty]:read
+ * - app.admin:Entity:read
+ * - app.admin:Entity[field=='value']:read
+ * - app.public:Entity[refs isEmpty]:read
  */
 export function permissionSelectorValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -25,7 +25,7 @@ export function permissionSelectorValidator(): ValidatorFn {
     if (!permissionPattern.test(value)) {
       return {
         permissionSelector: {
-          message: 'Invalid permission format. Expected: prefix:DataType[selector]:action (e.g., priceprovider.admin:PriceRow[currencyRef==\'EUR\']:read)'
+          message: 'Invalid permission format. Expected: prefix:DataType[selector]:action (e.g., app.admin:Entity[field==\'value\']:read)'
         }
       };
     }
