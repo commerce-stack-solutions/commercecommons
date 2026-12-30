@@ -16,16 +16,16 @@ Before creating any entity, determine **where it belongs**:
 | Reusable core reference data (used by multiple services) | `services/platform/corebusinessentities` |
 | RBAC / security concept | `services/platform/coreserviceapp` or `services/platform/commons` |
 | Shared utility or base abstraction | `services/platform/commons` |
-| Price-specific or application-specific entity | `services/applications/priceprovider` |
+| Application-specific domain entity (e.g., PriceRow, Product) | `services/applications/<service>` (e.g. `priceprovider`, `productdataprovider`) |
 
 **Key rules:**
-- Platform modules must **not** import from `priceproviderservice.*`
+- Platform modules must **not** import from any application package (`priceproviderservice.*`, `productdataprovider.*`, …)
 - Integration tests (`@SpringBootTest`, `@WebMvcTest`) must live in the service application, not in platform modules
 - Unit tests (no Spring context) may live in the platform module's test sources
 - `MessageKeys` classes in each module contain **only the keys used by that module** — add new keys only to the owning module's `MessageKeys`
-- After moving or adding a platform entity, the service application (`PriceProviderServiceApp`) must declare explicit `@EntityScan` covering all `dataaccess` packages from all platform modules
+- After moving or adding a platform entity, consuming service applications must ensure `@EntityScan` covers all `dataaccess` packages from all platform modules
 
-See [Development Guide](../../../docs/backend/020-development/010-development-guide.md) for the full module overview.
+See [Development Guide](../../../docs/backend/020-development/010-development-guide.md) and [Definition of Done](../definition-of-done/SKILL.md) for the full module overview and mandatory quality gates.
 
 # Phase 1 - Domain Entity Setup - Data Access Layer
 - All core entities and RestEntities are metadata-driven and generated from Class Definition Format (CDF) JSON files.
@@ -119,4 +119,22 @@ Texts in templates (labels, form field names, button labels, Action names, Statu
 Make use of the [SKILL.md](../translation/SKILL.md)
 ### Relevant Resources during this phase
 - see [030-i18n-guide.md](../../../docs/frontend/020-development/030-i18n-guide.md)
+
+# Phase 6 - Mandatory Testing, Newman/Postman & Documentation (Definition of Done)
+
+Every entity creation or update MUST complete **all** verification and documentation steps defined in [Definition of Done](../definition-of-done/SKILL.md):
+
+1. **Unit Tests (Backend & Frontend):**
+   - Add/extend unit tests for mappers, validators, guards, query helpers, and Angular services/components (`./gradlew test` and `npm run build && npm test` must pass).
+2. **Integration, Controller & Security Tests:**
+   - Add/extend `@SpringBootTest` + `MockMvc` controller tests covering **Happy Path** and **Angry Path** (`400`, `404`, `405`, `409`), plus RBAC security tests against the real `SecurityConfig` (no `TestSecurityConfig` bypass).
+   - Verify `FlywayMigrationAndRollbackTest`, `DevProfileStartupTest`, and `ServiceInitializationControllerIntegrationTest` pass.
+3. **Postman Collection & Newman Execution:**
+   - Extend the service's Postman collection (`postman/*-postmancollection.json`) with Happy Path and Angry Path requests and `pm.test(...)` assertions.
+   - Start the service in the `dev` profile on a fresh database and **execute the collection with Newman** (`newman run`) per [`postman-collection-tester`](../postman-collection-tester/SKILL.md).
+4. **Technical Documentation (Mandatory):**
+   - Update `docs/architecture.md`, relevant `commercecommons/docs/` guides, OpenAPI/Swagger annotations, service `README.md`, and root `README.md`.
+5. **User Guide / Handbuch (Mandatory):**
+   - Update the application User Guide (e.g., `docs/userguide/de/010_handbuch.md`) and business guides with new fields, UI workflows, filters, visibility/RBAC rules, and API quick-reference entries.
+
 

@@ -83,4 +83,12 @@ class BaseExceptionHandlerAdviceTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR,
                 advice.handleGenericException(new RuntimeException("boom")).getStatusCode());
     }
+
+    @Test
+    void mapsMethodNotSupportedTo405WithAllowHeader() {
+        var ex = new org.springframework.web.HttpRequestMethodNotSupportedException("POST", List.of("GET"));
+        ResponseEntity<Void> response = advice.handleMethodNotSupported(ex);
+        assertEquals(HttpStatus.METHOD_NOT_ALLOWED, response.getStatusCode());
+        assertEquals(java.util.Set.of(HttpMethod.GET), response.getHeaders().getAllow());
+    }
 }

@@ -63,3 +63,11 @@ export class ExampleComponent {
 - [Reference Edit Component](../../../docs/frontend/040-components/reference-edit.md)
 - [Security Implementation Guide](../../../docs/frontend/020-development/020-security-implementation-guide.md)
 - [i18n Guide](../../../docs/frontend/020-development/030-i18n-guide.md)
+
+## Mandatory Testing & Documentation ([Definition of Done](../definition-of-done/SKILL.md))
+
+Every UI component/page change MUST complete and verify:
+1. **Unit Tests:** Add or extend Vitest `.spec.ts` specs for services, patch/query builders, and components, and execute `npm run build && npm test` (both `apps-libs` and affected consumer apps).
+2. **Backend/API & Newman Verification:** When UI changes depend on new or updated REST fields/filters, ensure corresponding backend unit, controller/integration, and Newman/Postman tests are updated and executed.
+3. **Technical Documentation:** Update `docs/architecture.md`, `docs/frontend/`, and app `README.md` for new components, menu entries, or reusable patterns.
+4. **User Guide / Handbuch:** Update the application User Guide (e.g., `docs/userguide/de/010_handbuch.md`) whenever navigation, forms, columns, filters, badges, or role-based UI visibility change.

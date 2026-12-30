@@ -265,17 +265,24 @@ Result:
 6. **Maximum batch size** enforcement (>100 entities)
 7. **Referenced entities not found** errors
 
-## Postman Collection
+## Postman Collection & Newman Execution (Mandatory)
 
-Add bulk operation examples to Postman collection:
-- Happy path: successful bulk create/update
+Add bulk operation examples to the service's Postman collection (`postman/*-postmancollection.json`) with `pm.test(...)` assertions and **execute via Newman** per [`postman-collection-tester`](../postman-collection-tester/SKILL.md):
+- Happy path: successful bulk create/update (`207 Multi-Status`)
 - Validation errors: missing mandatory fields
 - Not found errors: invalid references
 - Mixed operations: some succeed, some fail
 
+## Mandatory Verification & Documentation ([Definition of Done](../definition-of-done/SKILL.md))
+
+- **Unit Tests & Integration/Controller Tests:** Cover all scenarios above in unit tests and `@SpringBootTest` + `MockMvc` controller & security tests and execute `./gradlew test`.
+- **Technical Documentation & User Guide:** Always update OpenAPI annotations, `docs/architecture.md`, service `README.md`, and the application User Guide / Handbuch with bulk endpoint behavior and matching rules.
+
 # Relevant Resources
 
+- [Definition of Done](../definition-of-done/SKILL.md)
+- [Postman Collection Tester](../postman-collection-tester/SKILL.md)
 - [Bulk Update of Price Rows Guide](../../../../priceprovider/services/doc/030-features/030-bulk-update-pricerows.md) - Comprehensive guide specific to PriceRow smart matching
 - [Development Guide - Service Layer](../../../docs/backend/020-development/012-development-guide-service-layer.md) - Service layer patterns
 - [Development Guide - Controller Layer](../../../docs/backend/020-development/014-development-guide-controller-layer.md) - REST API patterns
-- Postman Collection: `services/applications/priceprovider/postman/pps-postmancollection.json`
+- Postman Collections: `services/applications/priceprovider/postman/pps-postmancollection.json`, `services/applications/productdataprovider/postman/pdp-postmancollection.json`
